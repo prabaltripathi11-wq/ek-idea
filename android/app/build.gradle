@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' }
+
+def siteHost = "prabaltripathi11-wq.github.io"
+def startPath = "/ek-idea/"
+
+android {
+    namespace 'com.prabaltripathi.ekidea'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.prabaltripathi.ekidea"
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+
+        manifestPlaceholders = [
+            hostName        : siteHost,
+            defaultUrl      : "https://" + siteHost + startPath,
+            launcherName    : "Ek Idea",
+            themeColor      : "#12161E",
+            navColor        : "#12161E",
+            backgroundColor : "#12161E"
+        ]
+        resValue "string", "app_name", "Ek Idea"
+        resValue "string", "asset_statements",
+            '[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "web", "site": "https://' + siteHost + '" } }]'
+    }
+
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+}
