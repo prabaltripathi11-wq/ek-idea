@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ek Idea</title>
+<meta name="claude:search" content="A mobile learning app with a vertical, swipe-through feed of short idea cards on calm, Stoic thinking, ideas from books, study and work, relationships, money and motivation. People can also pick or type a situation they are facing and get fitting idea cards, save favourites, and open a help screen with Indian helplines. Dark background with gold accents, like a full-screen reels or stories feed made of text cards.">
+<meta name="theme-color" content="#12161e">
+<meta name="description" content="Short, useful ideas for students and working people, one swipe at a time.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12161e;--panel:#1b2130;--line:#2a3142;--ink:#f2ede4;--soft:#b9b4aa;--muted:#8a8f9b;--gold:#d9b35b;--c:#d9b35b;
+  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:calc(10px + var(--top)) 18px 10px;border-bottom:1px solid var(--line);background:var(--bg);z-index:3}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;margin-inline-end:auto}
+.brand i{width:22px;height:4px;background:var(--gold);border-radius:2px;display:block}
+.help{border:1px solid #e59a7d;background:transparent;color:#f3b29a;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:40px}
+main{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+/* feed */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 18px;scrollbar-width:none;flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--soft);min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;padding:8px 18px 18px}
+.card{--c:var(--gold);flex:1;display:flex;flex-direction:column;max-width:620px;margin:0 auto;padding:clamp(22px,5vw,40px);border-radius:22px;background:var(--panel);border:1px solid var(--line);overflow:auto}
+.tag{color:var(--c);font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.tag::before{content:"";display:block;width:44px;height:4px;background:var(--c);border-radius:2px;position:absolute;transform:translateY(-14px)}
+.tag span:last-child{color:var(--muted);font-weight:500}
+.card h2{font-size:clamp(28px,7.4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:clamp(18px,6vh,56px) 0 16px;font-weight:800}
+.card p{margin:0}
+.body{font-size:17px;color:#ddd7cc;max-width:60ch}
+.try{margin-top:20px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,transparent);border-inline-start:3px solid var(--c)}
+.try b{display:block;font-size:13px;color:var(--c);margin-bottom:2px}
+.src{margin-top:auto!important;padding-top:20px;font-size:13px;color:var(--muted)}
+.acts{display:flex;gap:10px;margin-top:14px}
+.acts button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600;color:var(--soft)}
+.acts button[aria-pressed=true]{color:var(--bg);background:var(--c);border-color:var(--c)}
+.hint{color:var(--muted);font-size:13px;text-align:center;margin-top:10px}
+.end h2{color:var(--gold)}
+.end .body{margin-bottom:20px}
+.cta{min-height:48px;border:0;border-radius:12px;background:var(--gold);color:#1a1405;font-weight:700;padding:0 20px;align-self:flex-start}
+/* ask + saved */
+.scroll{flex:1;overflow-y:auto;padding:16px 18px 30px}
+.wrap{max-width:620px;margin:0 auto}
+.scroll h1{font-size:clamp(26px,6.5vw,36px);line-height:1.08;letter-spacing:-.02em;margin:6px 0 8px}
+.lead{color:var(--soft);margin:0 0 16px}
+form{display:flex;gap:8px}
+input[type=search]{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+form button{min-height:48px;border:0;border-radius:12px;background:var(--gold);color:#1a1405;font-weight:700;padding:0 18px}
+.note{font-size:13px;color:var(--muted);margin:10px 0 18px}
+.sits{display:flex;flex-wrap:wrap;gap:8px}
+.sit{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:14px;text-align:start;color:var(--ink);min-height:44px}
+.res{margin:20px 0 24px}
+.res .idea{font-size:19px;line-height:1.4;font-weight:600;margin:0 0 14px}
+.res .idea small{display:block;font-size:13px;color:var(--gold);font-weight:700;margin-bottom:4px}
+.mini{margin-bottom:12px}
+.mini .card{border-radius:18px;padding:22px}
+.mini .card h2{font-size:24px;margin:16px 0 10px}
+.mini .body{font-size:16px}
+.mini .src{padding-top:14px}
+.empty{color:var(--soft);text-align:center;padding:40px 10px}
+h3{font-size:15px;color:var(--soft);margin:22px 0 10px;font-weight:600}
+/* nav */
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:var(--bot);z-index:3}
+nav button{flex:1;background:none;border:0;padding:10px 0 12px;font-size:13px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;min-height:56px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav button[aria-current=page]{color:var(--gold)}
+/* sheets */
+.sheet{position:fixed;inset:0;background:rgba(5,7,10,.72);display:none;align-items:flex-end;justify-content:center;z-index:10;padding:0}
+.sheet.on{display:flex}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:620px;max-height:92%;overflow:auto;padding:26px 22px calc(22px + var(--bot))}
+.box h2{font-size:28px;line-height:1.1;margin:0 0 10px;letter-spacing:-.02em}
+.box p{color:#ddd7cc;margin:0 0 14px}
+.line{display:block;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.line b{display:block;font-size:22px;color:#f3b29a}
+.line span{font-size:14px;color:var(--soft)}
+.urgent{border-color:#e59a7d}
+.close{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:600;margin-top:6px}
+.gentle{background:color-mix(in srgb,#e59a7d 16%,transparent);border-radius:14px;padding:14px 16px;color:var(--ink)!important}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--bot));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:900px){.slide{padding:16px 18px 24px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i></i>Ek Idea</div>
+  <button class="help" id="helpBtn" type="button">Need help now?</button>
+</header>
+
+<main>
+  <section class="view on" id="v-feed" aria-label="Idea feed">
+    <div class="chips" id="chips" role="toolbar" aria-label="Topics"></div>
+    <div class="feed" id="feed" tabindex="0"></div>
+  </section>
+
+  <section class="view" id="v-ask" aria-label="Ask about your situation">
+    <div class="scroll"><div class="wrap">
+      <h1>What are you going through?</h1>
+      <p class="lead">Type it in your own words, or pick one below, and get an idea for it.</p>
+      <form id="askForm" autocomplete="off">
+        <input type="search" id="askInput" placeholder="e.g. my exam is tomorrow and I'm nervous" aria-label="Describe your situation">
+        <button type="submit">Get idea</button>
+      </form>
+      <p class="note">These are general ideas from a set library, not personal advice. If you're in danger or thinking of harming yourself, tap Need help now.</p>
+      <div id="askOut"></div>
+      <h3>Common situations</h3>
+      <div class="sits" id="sits"></div>
+    </div></div>
+  </section>
+
+  <section class="view" id="v-saved" aria-label="Saved ideas">
+    <div class="scroll"><div class="wrap">
+      <h1>Saved ideas</h1>
+      <p class="lead">Ideas you saved stay here on this phone.</p>
+      <div id="savedOut"></div>
+    </div></div>
+  </section>
+</main>
+
+<nav aria-label="Main">
+  <button type="button" data-view="feed" aria-current="page"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6"/></svg>Feed</button>
+  <button type="button" data-view="ask"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9v.2M12 14.5v.1"/></svg>Ask</button>
+  <button type="button" data-view="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
+</nav>
+
+<div class="sheet" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="box">
+    <h2 id="helpTitle">You don't have to face this alone</h2>
+    <p class="gentle" id="helpGentle" hidden>It sounds like you might be going through something really hard. Please talk to someone right now. These people are trained to help, and the call is free.</p>
+    <a class="line urgent" href="tel:112"><b>112</b><span>If you or someone else is in danger right now. India's emergency number.</span></a>
+    <a class="line" href="tel:14416"><b>14416</b><span>Tele-MANAS: free mental health support from the Government of India, open 24 hours, in 20 Indian languages. Also on 1-800-891-4416.</span></a>
+    <p>You can also call or message someone you trust: a friend, family member, teacher or doctor.</p>
+    <p style="font-size:14px;color:var(--muted)">Ek Idea shares everyday ideas for motivation and wellbeing. It isn't therapy or medical advice, and it can't replace a doctor or counsellor.</p>
+    <button class="close" type="button" data-close>Close</button>
+  </div>
+</div>
+
+<div class="sheet" id="hello" role="dialog" aria-modal="true" aria-labelledby="helloTitle">
+  <div class="box">
+    <h2 id="helloTitle">One good idea at a time</h2>
+    <p>Swipe up for short ideas from Stoic thinkers, great books and everyday psychology, for study, work, people, money and calm.</p>
+    <p>Facing something specific? Open <b>Ask</b> and get an idea for your situation.</p>
+    <p style="font-size:14px;color:var(--muted)">Ek Idea is for everyday motivation and wellbeing. It isn't therapy or medical advice. If you ever need urgent support, tap <b>Need help now?</b> at the top.</p>
+    <button class="cta" type="button" data-close style="width:100%">Start</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="cards.js"></script>
+<script src="situations.js"></script>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("ekidea:" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("ekidea:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const THEMES = window.THEMES, CARDS = window.CARDS, SITS = window.SITUATIONS, CRISIS = window.CRISIS_WORDS;
+  const byId = Object.fromEntries(CARDS.map(c => [c.id, c]));
+  let saved = new Set(store.get("saved", []));
+  let filter = store.get("filter", "all");
+  if (filter !== "all" && !THEMES[filter]) filter = "all";
+
+  // A new order every day, mixing topics.
+  const now = new Date();
+  const today = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
+  let seed = [...today].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const daily = CARDS.slice();
+  for (let i = daily.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [daily[i], daily[j]] = [daily[j], daily[i]]; }
+
+  const seen = store.get("seen", {});
+  if (seen.day !== today) { seen.day = today; seen.ids = []; }
+
+  function cardHTML(c, n, total) {
+    const t = THEMES[c.theme] || { label: "", color: "#d9b35b" };
+    const on = saved.has(c.id);
+    return `<article class="card" style="--c:${esc(t.color)}" data-id="${esc(c.id)}">
+      <div class="tag"><span>${esc(t.label)}</span>${n ? `<span>${n} / ${total}</span>` : ""}</div>
+      <h2>${esc(c.title)}</h2>
+      <p class="body">${esc(c.body)}</p>
+      <div class="try"><b>Try this</b>${esc(c.try)}</div>
+      <p class="src">${esc(c.source)}</p>
+      <div class="acts">
+        <button type="button" data-save="${esc(c.id)}" aria-pressed="${on}">${on ? "Saved" : "Save"}</button>
+        <button type="button" data-share="${esc(c.id)}">Share</button>
+      </div>
+    </article>`;
+  }
+
+  function renderChips() {
+    const keys = ["all", ...Object.keys(THEMES)];
+    $("#chips").innerHTML = keys.map(k => `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === filter}">${k === "all" ? "For you" : esc(THEMES[k].label)}</button>`).join("");
+  }
+
+  function renderFeed() {
+    const list = daily.filter(c => filter === "all" || c.theme === filter);
+    const total = list.length;
+    $("#feed").innerHTML = list.map((c, i) => `<div class="slide">${cardHTML(c, i + 1, total)}</div>`).join("") +
+      `<div class="slide"><article class="card end"><div class="tag"><span>That's all for now</span></div>
+        <h2>You've read <span id="seenN">${seen.ids.length}</span> ideas today.</h2>
+        <p class="body">Pick one idea and actually try it today. One small action beats a hundred saved posts. New order tomorrow.</p>
+        <button class="cta" type="button" id="again">Back to the top</button></article></div>`;
+    $("#feed").scrollTop = 0;
+    if (total) $("#feed .slide .card").insertAdjacentHTML("beforeend", `<p class="hint">Swipe up for the next idea</p>`);
+    watch();
+  }
+
+  let io;
+  function watch() {
+    if (io) io.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    io = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) {
+        const id = e.target.querySelector(".card")?.dataset.id;
+        if (id && !seen.ids.includes(id)) { seen.ids.push(id); store.set("seen", seen); const n = $("#seenN"); if (n) n.textContent = seen.ids.length; }
+      }
+    }, { root: $("#feed"), threshold: .6 });
+    document.querySelectorAll("#feed .slide").forEach(s => io.observe(s));
+  }
+
+  function renderSaved() {
+    const list = [...saved].map(id => byId[id]).filter(Boolean);
+    $("#savedOut").innerHTML = list.length ? list.map(c => `<div class="mini">${cardHTML(c)}</div>`).join("")
+      : `<p class="empty">Nothing saved yet. Tap Save on any idea to keep it here.</p>`;
+  }
+
+  function renderSits() {
+    $("#sits").innerHTML = SITS.map(s => `<button type="button" class="sit" data-sit="${esc(s.id)}">${esc(s.label)}</button>`).join("");
+  }
+
+  function showSituation(list, query) {
+    const out = $("#askOut");
+    if (!list.length) {
+      out.innerHTML = `<div class="res"><p class="idea"><small>No exact match yet</small>I don't have an idea for that one yet. Try other words, or pick the closest situation below.</p></div>`;
+      return;
+    }
+    out.innerHTML = list.map((s, i) => `<div class="res">
+      <p class="idea"><small>${i === 0 ? "An idea for you" : "Also try"}</small>${esc(s.idea)}</p>
+      ${i === 0 ? s.cards.map(id => byId[id]).filter(Boolean).map(c => `<div class="mini">${cardHTML(c)}</div>`).join("") : `<button type="button" class="sit" data-sit="${esc(s.id)}">${esc(s.label)}</button>`}
+    </div>`).join("");
+    out.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  function isCrisis(q) { return CRISIS.some(w => q.includes(w)); }
+
+  function findSituations(q) {
+    const words = q.split(/[^a-z']+/).filter(Boolean);
+    return SITS.map(s => {
+      let score = 0;
+      for (const w of s.words) {
+        if (w.includes(" ")) { if (q.includes(w)) score += 3; }
+        else if (words.includes(w)) score += 2;
+        else if (w.length > 4 && words.some(x => x.startsWith(w.slice(0, 5)))) score += 1;
+      }
+      return { s, score };
+    }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 3).map(x => x.s);
+  }
+
+  // Later: plug a live AI answer in here (it needs a small server that holds the API key).
+  // If window.askAI is defined, it is called with the text and should return
+  // a Promise of { idea: "...", cards: ["card-id", ...] } or null.
+  async function ask(text) {
+    const q = " " + text.toLowerCase().replace(/\s+/g, " ").trim() + " ";
+    if (!q.trim()) return;
+    if (isCrisis(q)) { openHelp(true); return; }
+    if (typeof window.askAI === "function") {
+      try { const r = await window.askAI(text); if (r && r.idea) { showSituation([{ id: "ai", label: text, idea: r.idea, cards: r.cards || [] }], text); return; } } catch (e) {}
+    }
+    showSituation(findSituations(q), text);
+  }
+
+  function openHelp(gentle) { $("#helpGentle").hidden = !gentle; $("#helpSheet").classList.add("on"); $("#helpSheet .close").focus(); }
+
+  let tt;
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
+
+  async function share(c) {
+    const text = `${c.title}\n\n${c.body}\n\nTry this: ${c.try}\n\n(${c.source}) via Ek Idea`;
+    if (navigator.share) { try { await navigator.share({ title: c.title, text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(text); toast("Copied, ready to paste"); } catch (e) { toast("Couldn't share on this device"); }
+  }
+
+  function setView(v) {
+    document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
+    document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-current", b.dataset.view === v ? "page" : "false"));
+    if (v === "saved") renderSaved();
+    if (v === "feed") $("#feed").focus({ preventScroll: true });
+  }
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.f) { filter = b.dataset.f; store.set("filter", filter); renderChips(); renderFeed(); }
+    else if (b.dataset.view) setView(b.dataset.view);
+    else if (b.dataset.save) {
+      const id = b.dataset.save;
+      saved.has(id) ? saved.delete(id) : saved.add(id);
+      store.set("saved", [...saved]);
+      document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(x => { const on = saved.has(id); x.setAttribute("aria-pressed", on); x.textContent = on ? "Saved" : "Save"; });
+      toast(saved.has(id) ? "Saved" : "Removed from saved");
+    }
+    else if (b.dataset.share) share(byId[b.dataset.share]);
+    else if (b.dataset.sit) { const s = SITS.find(x => x.id === b.dataset.sit); if (s) { $("#askInput").value = s.label; showSituation([s]); } }
+    else if (b.id === "helpBtn") openHelp(false);
+    else if (b.id === "again") $("#feed").scrollTo({ top: 0, behavior: "smooth" });
+    else if (b.hasAttribute("data-close")) { b.closest(".sheet").classList.remove("on"); if (b.closest("#hello")) store.set("hello", true); }
+  });
+
+  $("#askForm").addEventListener("submit", e => { e.preventDefault(); ask($("#askInput").value); });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet.on").forEach(s => s.classList.remove("on"));
+    if (!$("#v-feed").classList.contains("on") || e.target.matches("input")) return;
+    const f = $("#feed");
+    if (["ArrowDown", "j", "PageDown"].includes(e.key)) { e.preventDefault(); f.scrollBy({ top: f.clientHeight, behavior: "smooth" }); }
+    if (["ArrowUp", "k", "PageUp"].includes(e.key)) { e.preventDefault(); f.scrollBy({ top: -f.clientHeight, behavior: "smooth" }); }
+  });
+
+  addEventListener("claude:export", e => e.detail?.setRows?.("#feed", CARDS.map(c => ({ Topic: THEMES[c.theme]?.label || "", Idea: c.title, Explanation: c.body, "Try this": c.try, Source: c.source }))));
+
+  renderChips(); renderFeed(); renderSits();
+  if (!store.get("hello", false)) $("#hello").classList.add("on");
+  if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
+}
+</script>
+</body>
+</html>

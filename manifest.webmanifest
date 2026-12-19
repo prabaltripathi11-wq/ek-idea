@@ -1,0 +1,16 @@
+{
+  "name": "Ek Idea",
+  "short_name": "Ek Idea",
+  "description": "Short, useful ideas for students and working people, one swipe at a time.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12161e",
+  "theme_color": "#12161e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
