@@ -53,7 +53,7 @@ window.SITUATIONS = [
     idea: "When thoughts race, give them somewhere to go: on paper, or into a set worry time, so your mind can rest.",
     cards: ["calm-06", "calm-04", "calm-05"] },
   { id: "interview", label: "I'm nervous about an interview or presentation",
-    words: ["interview", "presentation", "speech", "public speaking", "viva", "meeting", "pitch", "stage", "nervous"],
+    words: ["interview", "presentation", "speech", "public speaking", "viva", "pitch", "stage", "nervous"],
     idea: "Nerves mean it matters to you. Prepare for what could go wrong, then call the feeling excitement.",
     cards: ["work-04", "stoic-07", "calm-02"] },
   { id: "conflict", label: "I had a fight with a friend or family",

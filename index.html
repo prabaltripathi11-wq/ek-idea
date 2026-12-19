@@ -39,9 +39,10 @@ main{flex:1;position:relative;overflow:hidden}
 .feed::-webkit-scrollbar{display:none}
 .slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;padding:8px 18px 18px}
 .card{--c:var(--gold);flex:1;display:flex;flex-direction:column;max-width:620px;margin:0 auto;padding:clamp(22px,5vw,40px);border-radius:22px;background:var(--panel);border:1px solid var(--line);overflow:auto}
-.tag{color:var(--c);font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:10px}
-.tag::before{content:"";display:block;width:44px;height:4px;background:var(--c);border-radius:2px;position:absolute;transform:translateY(-14px)}
-.tag span:last-child{color:var(--muted);font-weight:500}
+.card{position:relative}
+.tag{position:relative;color:var(--c);font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.tag::before{content:"";width:44px;height:4px;background:var(--c);border-radius:2px;position:absolute;left:0;top:-14px}
+.tag span+span{color:var(--muted);font-weight:500}
 .card h2{font-size:clamp(28px,7.4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:clamp(18px,6vh,56px) 0 16px;font-weight:800}
 .card p{margin:0}
 .body{font-size:17px;color:#ddd7cc;max-width:60ch}
@@ -218,7 +219,7 @@ nav button[aria-current=page]{color:var(--gold)}
     const total = list.length;
     $("#feed").innerHTML = list.map((c, i) => `<div class="slide">${cardHTML(c, i + 1, total)}</div>`).join("") +
       `<div class="slide"><article class="card end"><div class="tag"><span>That's all for now</span></div>
-        <h2>You've read <span id="seenN">${seen.ids.length}</span> ideas today.</h2>
+        <h2>Ideas read today: <span id="seenN">${seen.ids.length}</span></h2>
         <p class="body">Pick one idea and actually try it today. One small action beats a hundred saved posts. New order tomorrow.</p>
         <button class="cta" type="button" id="again">Back to the top</button></article></div>`;
     $("#feed").scrollTop = 0;
@@ -283,7 +284,7 @@ nav button[aria-current=page]{color:var(--gold)}
   async function ask(text) {
     const q = " " + text.toLowerCase().replace(/\s+/g, " ").trim() + " ";
     if (!q.trim()) return;
-    if (isCrisis(q)) { openHelp(true); return; }
+    if (isCrisis(q)) { $("#askOut").innerHTML = ""; openHelp(true); return; }
     if (typeof window.askAI === "function") {
       try { const r = await window.askAI(text); if (r && r.idea) { showSituation([{ id: "ai", label: text, idea: r.idea, cards: r.cards || [] }], text); return; } } catch (e) {}
     }
