@@ -191,7 +191,7 @@ nav button[aria-current=page]{color:var(--gold)}
   <section class="view" id="v-books" aria-label="Book summaries">
     <div class="scroll"><div class="wrap">
       <h1>Books in 5 ideas</h1>
-      <p class="lead">The key ideas of a book in about two minutes. Swipe sideways through each one.</p>
+      <p class="lead">A few key ideas from each book, written in our own words. Swipe sideways through them, and read the full book to go deeper.</p>
       <div class="books" id="booksOut"></div>
     </div></div>
   </section>
@@ -397,6 +397,10 @@ nav button[aria-current=page]{color:var(--gold)}
     if (filter === "all") list = list.filter(c => c.id !== todayCard.id);
     const total = list.length;
     const slides = list.map((c, i) => `<div class="slide">${cardHTML(c, i + 1, total)}</div>`);
+    if (filter !== "all") {
+      const tv = (window.VIDEOS || []).filter(v => v.theme === filter).sort(() => rnd() - .5);
+      tv.forEach((v, k) => { const at = 2 + k * 5; if (at <= slides.length) slides.splice(at, 0, `<div class="slide">${videoHTML(v)}</div>`); });
+    }
     if (filter === "all") {
       const vids = (window.VIDEOS || []).slice().sort(() => rnd() - .5);
       vids.forEach((v, k) => { const at = 2 + k * 4 + k; if (at <= slides.length) slides.splice(at, 0, `<div class="slide">${videoHTML(v)}</div>`); });
