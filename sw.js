@@ -1,6 +1,6 @@
 // Keeps the app working offline once it has been opened.
 // Change VERSION whenever you change cards.js or situations.js so phones get the new cards.
-const VERSION = "ekidea-v6";
+const VERSION = "ekidea-v7";
 const FILES = ["./", "./index.html", "./cards.js", "./situations.js", "./videos.js", "./manifest.webmanifest", "./privacy.html", "./icons/icon-192.png", "./icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))); self.clients.claim(); });

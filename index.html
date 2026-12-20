@@ -294,8 +294,8 @@ nav button[aria-current=page]{color:var(--gold)}
   function videoHTML(v) {
     return `<article class="card vcard" style="--c:${esc(v.color)}">
       <video src="${esc(v.src)}" poster="${esc(v.poster)}" muted loop playsinline preload="none" aria-label="${esc(v.title)}"></video>
-      <div class="vtop"><span>${esc(v.label)}</span><button type="button" class="vbtn" data-sound>Tap for sound</button></div>
-      <div class="vbot"><p>${esc(v.title)}</p>${v.card ? `<button type="button" class="vbtn" data-save="${esc(v.card)}" aria-pressed="${saved.has(v.card)}">${saved.has(v.card) ? "Saved" : "Save"}</button>` : ""}</div>
+      <div class="vtop"><span>${v.card ? "" : esc(v.label)}</span><button type="button" class="vbtn" data-sound>${soundOn ? "Sound on" : "Tap for sound"}</button></div>
+      <div class="vbot" style="${v.card ? "background:none;justify-content:flex-end" : ""}">${v.card ? "" : `<p>${esc(v.title)}</p>`}${v.card ? `<button type="button" class="vbtn" data-save="${esc(v.card)}" aria-pressed="${saved.has(v.card)}">${saved.has(v.card) ? "Saved" : "Save"}</button>` : ""}</div>
     </article>`;
   }
   // play a video only while it is on screen
