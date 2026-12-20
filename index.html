@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ek Idea</title>
-<meta name="claude:search" content="A mobile learning app with a vertical, swipe-through feed of short idea cards on calm, Stoic thinking, ideas from books, study and work, relationships, money and motivation. People can also pick or type a situation they are facing and get fitting idea cards, save favourites, and open a help screen with Indian helplines. Dark background with gold accents, like a full-screen reels or stories feed made of text cards.">
+<meta name="claude:search" content="A mobile learning app with a vertical, swipe-through feed of short idea cards on calm, Stoic thinking, ideas from books, study and work, relationships, money and motivation. People can also pick or type a situation they are facing and get fitting idea cards, save favourites, follow a fresh idea of the day with a mood check-in, breathe along with an animated one-minute breathing circle, and open a help screen with Indian helplines. Dark background with gold accents, like a full-screen reels or stories feed made of text cards.">
 <meta name="theme-color" content="#12161e">
 <meta name="description" content="Short, useful ideas for students and working people, one swipe at a time.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -96,7 +96,31 @@ nav button[aria-current=page]{color:var(--gold)}
 .gentle{background:color-mix(in srgb,#e59a7d 16%,transparent);border-radius:14px;padding:14px 16px;color:var(--ink)!important}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--bot));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 .toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* alive */
+.slide .card{opacity:.001;transform:translateY(26px) scale(.98);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.slide.in .card{opacity:1;transform:none}
+.slide.in .card h2{animation:rise .6s .08s both}
+.slide.in .card .try{animation:rise .6s .22s both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.new{display:inline-block;margin-inline-start:8px;padding:2px 8px;border-radius:999px;background:var(--c);color:#12161e;font-size:11px;font-weight:800;vertical-align:1px}
+.today{background:radial-gradient(120% 80% at 10% 0%,color-mix(in srgb,var(--gold) 26%,transparent),transparent 60%),radial-gradient(90% 70% at 100% 100%,color-mix(in srgb,#7fc8b4 22%,transparent),transparent 60%),var(--panel);background-size:160% 160%;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{from{background-position:0% 0%}to{background-position:100% 100%}}
+.today .hi{font-size:15px;color:var(--soft);margin:0}
+.today .day{font-size:13px;color:var(--gold);font-weight:700;margin:4px 0 0}
+.today h2{margin-top:clamp(14px,4vh,36px)}
+.moods{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.moods b{width:100%;font-size:13px;color:var(--soft)}
+.mood{border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 60%,transparent);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.breath{align-items:center;text-align:center;justify-content:center}
+.orb{width:min(58vw,260px);aspect-ratio:1;border-radius:50%;margin:24px auto;display:grid;place-items:center;font-weight:700;font-size:20px;color:#12161e;background:radial-gradient(circle at 35% 30%,#f6e1a8,var(--gold) 55%,#a8822f);box-shadow:0 0 60px color-mix(in srgb,var(--gold) 45%,transparent);transform:scale(.62);transition:transform 4s ease-in-out}
+.orb.out{transition-duration:6s}
+.orb.big{transform:scale(1)}
+.breath .cta{align-self:center}
+.bar{height:3px;background:var(--line);flex:none}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}.slide .card{opacity:1;transform:none}}
 @media(min-width:900px){.slide{padding:16px 18px 24px}}
 </style>
 </head>
@@ -109,6 +133,7 @@ nav button[aria-current=page]{color:var(--gold)}
 <main>
   <section class="view on" id="v-feed" aria-label="Idea feed">
     <div class="chips" id="chips" role="toolbar" aria-label="Topics"></div>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
     <div class="feed" id="feed" tabindex="0"></div>
   </section>
 
@@ -190,6 +215,30 @@ nav button[aria-current=page]{color:var(--gold)}
   const daily = CARDS.slice();
   for (let i = daily.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [daily[i], daily[j]] = [daily[j], daily[i]]; }
 
+  const DAY = 864e5;
+  const isNew = c => c.added && (now - new Date(c.added + "T00:00:00")) < 7 * DAY;
+  // new cards first, then the rest, both in today's order
+  daily.sort((a, b) => (isNew(b) ? 1 : 0) - (isNew(a) ? 1 : 0));
+
+  // streak of days opened
+  const visits = store.get("visits", { last: "", streak: 0, total: 0 });
+  if (visits.last !== today) {
+    const y = new Date(now - DAY); const yk = y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate();
+    visits.streak = visits.last === yk ? visits.streak + 1 : 1;
+    visits.total = (visits.total || 0) + 1; visits.last = today; store.set("visits", visits);
+  }
+
+  // today's idea: one card a day, one you haven't seen before if possible, newest first
+  const ever = new Set(store.get("ever", []));
+  let pick = store.get("today", {});
+  if (pick.day !== today || !byId[pick.id]) {
+    const fresh = daily.filter(c => !ever.has(c.id));
+    const pool = fresh.length ? fresh : daily;
+    pick = { day: today, id: pool[0].id };
+    store.set("today", pick);
+  }
+  const todayCard = byId[pick.id];
+
   const seen = store.get("seen", {});
   if (seen.day !== today) { seen.day = today; seen.ids = []; }
 
@@ -197,7 +246,7 @@ nav button[aria-current=page]{color:var(--gold)}
     const t = THEMES[c.theme] || { label: "", color: "#d9b35b" };
     const on = saved.has(c.id);
     return `<article class="card" style="--c:${esc(t.color)}" data-id="${esc(c.id)}">
-      <div class="tag"><span>${esc(t.label)}</span>${n ? `<span>${n} / ${total}</span>` : ""}</div>
+      <div class="tag"><span>${esc(t.label)}${isNew(c) ? `<span class="new">New</span>` : ""}</span>${n ? `<span>${n} / ${total}</span>` : ""}</div>
       <h2>${esc(c.title)}</h2>
       <p class="body">${esc(c.body)}</p>
       <div class="try"><b>Try this</b>${esc(c.try)}</div>
@@ -214,16 +263,49 @@ nav button[aria-current=page]{color:var(--gold)}
     $("#chips").innerHTML = keys.map(k => `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === filter}">${k === "all" ? "For you" : esc(THEMES[k].label)}</button>`).join("");
   }
 
+  function todayHTML() {
+    const h = now.getHours();
+    const hi = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    const date = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+    const c = todayCard, t = THEMES[c.theme];
+    const on = saved.has(c.id);
+    const moods = [["Stressed","overwhelmed"],["Anxious","overthinking"],["Low","motivation"],["Angry","angry"],["Lonely","lonely"]];
+    return `<article class="card today" style="--c:${esc(t.color)}" data-id="${esc(c.id)}">
+      <p class="hi">${hi} · ${esc(date)}</p>
+      <p class="day">${visits.streak > 1 ? `Day ${visits.streak} in a row with Ek Idea` : "Your idea for today"}</p>
+      <h2>${esc(c.title)}</h2>
+      <p class="body">${esc(c.body)}</p>
+      <div class="try"><b>Try this today</b>${esc(c.try)}</div>
+      <p class="src" style="margin-top:14px!important">${esc(c.source)}</p>
+      <div class="moods"><b>How are you feeling right now?</b>${moods.map(([l, id]) => `<button type="button" class="mood" data-mood="${id}">${l}</button>`).join("")}</div>
+      <div class="acts">
+        <button type="button" data-save="${esc(c.id)}" aria-pressed="${on}">${on ? "Saved" : "Save"}</button>
+        <button type="button" data-share="${esc(c.id)}">Share</button>
+      </div>
+      <p class="hint">Swipe up for more ideas</p>
+    </article>`;
+  }
+
+  const breathHTML = `<article class="card breath"><div class="tag" style="justify-content:center"><span>One-minute pause</span></div>
+    <h2 style="margin:18px 0 0">Breathe with the circle</h2>
+    <div class="orb" id="orb">Ready</div>
+    <p class="body" id="breathTxt" style="margin:0 auto 16px">In for 4, out for 6. Six slow breaths, about one minute.</p>
+    <button class="cta" type="button" id="breathGo">Start</button></article>`;
+
   function renderFeed() {
-    const list = daily.filter(c => filter === "all" || c.theme === filter);
+    let list = daily.filter(c => filter === "all" || c.theme === filter);
+    if (filter === "all") list = list.filter(c => c.id !== todayCard.id);
     const total = list.length;
-    $("#feed").innerHTML = list.map((c, i) => `<div class="slide">${cardHTML(c, i + 1, total)}</div>`).join("") +
+    const slides = list.map((c, i) => `<div class="slide">${cardHTML(c, i + 1, total)}</div>`);
+    if (filter === "all") { slides.unshift(`<div class="slide">${todayHTML()}</div>`); slides.splice(Math.min(5, slides.length), 0, `<div class="slide">${breathHTML}</div>`); }
+    $("#feed").innerHTML = slides.join("") +
       `<div class="slide"><article class="card end"><div class="tag"><span>That's all for now</span></div>
         <h2>Ideas read today: <span id="seenN">${seen.ids.length}</span></h2>
         <p class="body">Pick one idea and actually try it today. One small action beats a hundred saved posts. New order tomorrow.</p>
         <button class="cta" type="button" id="again">Back to the top</button></article></div>`;
     $("#feed").scrollTop = 0;
-    if (total) $("#feed .slide .card").insertAdjacentHTML("beforeend", `<p class="hint">Swipe up for the next idea</p>`);
+    if (total && filter !== "all") $("#feed .slide .card").insertAdjacentHTML("beforeend", `<p class="hint">Swipe up for the next idea</p>`);
+    stopBreath();
     watch();
   }
 
@@ -233,11 +315,25 @@ nav button[aria-current=page]{color:var(--gold)}
     if (!("IntersectionObserver" in window)) return;
     io = new IntersectionObserver(es => {
       for (const e of es) if (e.isIntersecting) {
+        e.target.classList.add("in");
         const id = e.target.querySelector(".card")?.dataset.id;
+        if (id && !ever.has(id)) { ever.add(id); store.set("ever", [...ever]); }
         if (id && !seen.ids.includes(id)) { seen.ids.push(id); store.set("seen", seen); const n = $("#seenN"); if (n) n.textContent = seen.ids.length; }
       }
     }, { root: $("#feed"), threshold: .6 });
     document.querySelectorAll("#feed .slide").forEach(s => io.observe(s));
+  }
+  $("#feed").addEventListener("scroll", () => { const f = $("#feed"); const m = f.scrollHeight - f.clientHeight; $("#bar").style.width = (m > 0 ? f.scrollTop / m * 100 : 0) + "%"; }, { passive: true });
+
+  // breathing exercise
+  let bt = null;
+  function stopBreath() { clearTimeout(bt); bt = null; const o = $("#orb"); if (o) { o.className = "orb"; o.textContent = "Ready"; } const g = $("#breathGo"); if (g) g.textContent = "Start"; }
+  function breathe(n) {
+    const o = $("#orb"), t = $("#breathTxt");
+    if (!o) return;
+    if (n >= 6) { stopBreath(); o.textContent = "Done"; t.textContent = "Well done. Notice how your body feels now."; return; }
+    o.className = "orb big"; o.textContent = "Breathe in"; t.textContent = `Breath ${n + 1} of 6`;
+    bt = setTimeout(() => { o.className = "orb out"; o.textContent = "Breathe out"; bt = setTimeout(() => breathe(n + 1), 6000); }, 4000);
   }
 
   function renderSaved() {
@@ -319,11 +415,14 @@ nav button[aria-current=page]{color:var(--gold)}
       saved.has(id) ? saved.delete(id) : saved.add(id);
       store.set("saved", [...saved]);
       document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(x => { const on = saved.has(id); x.setAttribute("aria-pressed", on); x.textContent = on ? "Saved" : "Save"; });
+      b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
       toast(saved.has(id) ? "Saved" : "Removed from saved");
     }
     else if (b.dataset.share) share(byId[b.dataset.share]);
     else if (b.dataset.sit) { const s = SITS.find(x => x.id === b.dataset.sit); if (s) { $("#askInput").value = s.label; showSituation([s]); } }
     else if (b.id === "helpBtn") openHelp(false);
+    else if (b.id === "breathGo") { if (bt) stopBreath(); else { b.textContent = "Stop"; breathe(0); } }
+    else if (b.dataset.mood) { const s = SITS.find(x => x.id === b.dataset.mood); if (s) { setView("ask"); $("#askInput").value = s.label; showSituation([s]); } }
     else if (b.id === "again") $("#feed").scrollTo({ top: 0, behavior: "smooth" });
     else if (b.hasAttribute("data-close")) { b.closest(".sheet").classList.remove("on"); if (b.closest("#hello")) store.set("hello", true); }
   });
