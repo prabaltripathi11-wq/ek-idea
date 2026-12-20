@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ek Idea</title>
-<meta name="claude:search" content="A mobile learning app with a vertical, swipe-through feed of short idea cards on calm, Stoic thinking, ideas from books, study and work, relationships, money and motivation. People can also pick or type a situation they are facing and get fitting idea cards, save favourites, follow a fresh idea of the day with a mood check-in, breathe along with an animated one-minute breathing circle, and open a help screen with Indian helplines. Dark background with gold accents, like a full-screen reels or stories feed made of text cards.">
+<meta name="claude:search" content="A mobile learning app with a vertical, swipe-through feed of short idea cards on calm, Stoic thinking, ideas from books, study and work, relationships, money and motivation. People can also pick or type a situation they are facing and get fitting idea cards, save favourites, follow a fresh idea of the day with a mood check-in, breathe along with an animated one-minute breathing circle, watch short animated idea videos with calm music, and open a help screen with Indian helplines. Dark background with gold accents, like a full-screen reels or stories feed made of text cards.">
 <meta name="theme-color" content="#12161e">
 <meta name="description" content="Short, useful ideas for students and working people, one swipe at a time.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -118,6 +118,13 @@ nav button[aria-current=page]{color:var(--gold)}
 .breath .cta{align-self:center}
 .bar{height:3px;background:var(--line);flex:none}
 .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.vcard{padding:0;overflow:hidden;position:relative;background:#000}
+.vcard video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vcard .vtop{position:absolute;left:0;right:0;top:0;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#000a,#0000)}
+.vcard .vtop span{font-size:13px;font-weight:700;color:var(--c)}
+.vcard .vbot{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 16px;background:linear-gradient(#0000,#000c);display:flex;gap:10px;align-items:center}
+.vcard .vbot p{flex:1;margin:0;font-weight:700;font-size:16px;color:#fff}
+.vbtn{min-height:44px;border-radius:999px;border:1px solid #fff6;background:#0007;color:#fff;padding:0 16px;font-size:14px;font-weight:600}
 .pop{animation:pop .35s}
 @keyframes pop{50%{transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}.slide .card{opacity:1;transform:none}}
@@ -193,6 +200,7 @@ nav button[aria-current=page]{color:var(--gold)}
 
 <script src="cards.js"></script>
 <script src="situations.js"></script>
+<script src="videos.js"></script>
 <script>
 {
   const $ = s => document.querySelector(s);
@@ -283,6 +291,22 @@ nav button[aria-current=page]{color:var(--gold)}
     </article>`;
   }
 
+  function videoHTML(v) {
+    return `<article class="card vcard" style="--c:${esc(v.color)}">
+      <video src="${esc(v.src)}" poster="${esc(v.poster)}" muted loop playsinline preload="none" aria-label="${esc(v.title)}"></video>
+      <div class="vtop"><span>${esc(v.label)}</span><button type="button" class="vbtn" data-sound>Tap for sound</button></div>
+      <div class="vbot"><p>${esc(v.title)}</p>${v.card ? `<button type="button" class="vbtn" data-save="${esc(v.card)}" aria-pressed="${saved.has(v.card)}">${saved.has(v.card) ? "Saved" : "Save"}</button>` : ""}</div>
+    </article>`;
+  }
+  // play a video only while it is on screen
+  let vio = null, soundOn = false;
+  function watchVideos() {
+    if (vio) vio.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    vio = new IntersectionObserver(es => { for (const e of es) { const v = e.target; if (e.isIntersecting) { v.muted = !soundOn; v.play().catch(() => {}); } else v.pause(); } }, { root: $("#feed"), threshold: .6 });
+    document.querySelectorAll("#feed video").forEach(v => vio.observe(v));
+  }
+
   const breathHTML = `<article class="card breath"><div class="tag" style="justify-content:center"><span>One-minute pause</span></div>
     <h2 style="margin:18px 0 0">Breathe with the circle</h2>
     <div class="orb" id="orb">Ready</div>
@@ -294,7 +318,12 @@ nav button[aria-current=page]{color:var(--gold)}
     if (filter === "all") list = list.filter(c => c.id !== todayCard.id);
     const total = list.length;
     const slides = list.map((c, i) => `<div class="slide">${cardHTML(c, i + 1, total)}</div>`);
-    if (filter === "all") { slides.unshift(`<div class="slide">${todayHTML()}</div>`); slides.splice(Math.min(5, slides.length), 0, `<div class="slide">${breathHTML}</div>`); }
+    if (filter === "all") {
+      const vids = (window.VIDEOS || []).slice().sort(() => rnd() - .5);
+      vids.forEach((v, k) => { const at = 2 + k * 4 + k; if (at <= slides.length) slides.splice(at, 0, `<div class="slide">${videoHTML(v)}</div>`); });
+      slides.unshift(`<div class="slide">${todayHTML()}</div>`);
+      slides.splice(Math.min(6, slides.length), 0, `<div class="slide">${breathHTML}</div>`);
+    }
     $("#feed").innerHTML = slides.join("") +
       `<div class="slide"><article class="card end"><div class="tag"><span>That's all for now</span></div>
         <h2>Ideas read today: <span id="seenN">${seen.ids.length}</span></h2>
@@ -303,6 +332,7 @@ nav button[aria-current=page]{color:var(--gold)}
     $("#feed").scrollTop = 0;
     if (total && filter !== "all") $("#feed .slide .card").insertAdjacentHTML("beforeend", `<p class="hint">Swipe up for the next idea</p>`);
     stopBreath();
+    watchVideos();
     watch();
   }
 
@@ -396,6 +426,7 @@ nav button[aria-current=page]{color:var(--gold)}
   }
 
   function setView(v) {
+    if (v !== "feed") document.querySelectorAll("#feed video").forEach(x => x.pause());
     document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
     document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-current", b.dataset.view === v ? "page" : "false"));
     if (v === "saved") renderSaved();
@@ -418,6 +449,12 @@ nav button[aria-current=page]{color:var(--gold)}
     else if (b.dataset.share) share(byId[b.dataset.share]);
     else if (b.dataset.sit) { const s = SITS.find(x => x.id === b.dataset.sit); if (s) { $("#askInput").value = s.label; showSituation([s]); } }
     else if (b.id === "helpBtn") openHelp(false);
+    else if (b.hasAttribute("data-sound")) {
+      soundOn = !soundOn;
+      document.querySelectorAll("#feed video").forEach(v => { v.muted = !soundOn; });
+      document.querySelectorAll("[data-sound]").forEach(x => x.textContent = soundOn ? "Sound on" : "Tap for sound");
+      const v = b.closest(".vcard")?.querySelector("video"); if (v) v.play().catch(() => {});
+    }
     else if (b.id === "breathGo") { if (bt) stopBreath(); else { b.textContent = "Stop"; breathe(0); } }
     else if (b.dataset.mood) { const s = SITS.find(x => x.id === b.dataset.mood); if (s) { setView("ask"); $("#askInput").value = s.label; showSituation([s]); } }
     else if (b.id === "again") $("#feed").scrollTo({ top: 0, behavior: "smooth" });
