@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ek Idea</title>
-<meta name="claude:search" content="A mobile learning app with a vertical, swipe-through feed of short idea cards on calm, Stoic thinking, ideas from books, study and work, relationships, money and motivation. People can also pick or type a situation they are facing and get fitting idea cards, save favourites, follow a fresh idea of the day with a mood check-in, breathe along with an animated one-minute breathing circle, watch short animated idea videos with calm music, and open a help screen with Indian helplines. Dark background with gold accents, like a full-screen reels or stories feed made of text cards.">
+<meta name="claude:search" content="A mobile learning app with a vertical, swipe-through feed of short idea cards on calm, Stoic thinking, ideas from books, study and work, relationships, money and motivation. People can also pick or type a situation they are facing and get fitting idea cards, save favourites, follow a fresh idea of the day with a mood check-in, breathe along with an animated one-minute breathing circle, watch short animated idea videos with calm music, pick the topics that shape the feed, save ideas into named collections, read books summed up in five swipeable idea cards, and open a help screen with Indian helplines. Dark background with gold accents, like a full-screen reels or stories feed made of text cards.">
 <meta name="theme-color" content="#12161e">
 <meta name="description" content="Short, useful ideas for students and working people, one swipe at a time.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -126,6 +126,35 @@ nav button[aria-current=page]{color:var(--gold)}
 .vcard .vbot p{flex:1;margin:0;font-weight:700;font-size:16px;color:#fff}
 .vbtn{min-height:44px;border-radius:999px;border:1px solid #fff6;background:#0007;color:#fff;padding:0 16px;font-size:14px;font-weight:600}
 .pop{animation:pop .35s}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.pick{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:10px 16px;min-height:44px;font-size:15px}
+.pick[aria-pressed=true]{background:var(--c,var(--gold));border-color:var(--c,var(--gold));color:#12161e;font-weight:700}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.book{text-align:start;border:1px solid var(--line);border-radius:16px;padding:18px 16px;min-height:170px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,var(--panel)),var(--panel) 70%)}
+.book b{font-size:18px;line-height:1.2}
+.book span{font-size:13px;color:var(--soft)}
+.book small{margin-top:auto;font-size:12px;color:var(--c);font-weight:700}
+.reader{position:fixed;inset:0;background:var(--bg);z-index:9;display:none;flex-direction:column;padding-top:var(--top)}
+.reader.on{display:flex}
+.rhead{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.rhead b{flex:1;font-size:16px}
+.rhead button{min-height:44px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:0 14px;font-weight:600}
+.rtrack{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rtrack::-webkit-scrollbar{display:none}
+.rtrack .slide{flex:0 0 100%;height:auto;scroll-snap-align:start}
+.rfoot{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 18px calc(12px + var(--bot))}
+.rfoot button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;padding:0 18px;font-weight:600}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--gold)}
+.col{border:1px solid var(--line);border-radius:16px;margin-bottom:12px;background:var(--panel)}
+.col summary{list-style:none;cursor:pointer;padding:16px;display:flex;justify-content:space-between;font-weight:700;min-height:44px}
+.col summary::-webkit-details-marker{display:none}
+.col summary span{color:var(--muted);font-weight:500}
+.col .inner{padding:0 12px 12px}
+.colrow{display:flex;gap:8px;margin-top:10px}
+.colpick{display:block;width:100%;text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;margin-bottom:8px;min-height:48px;font-weight:600}
+.colpick span{float:right;color:var(--muted);font-weight:500}
+.adcard{justify-content:center;align-items:center;text-align:center}
+.adcard small{color:var(--muted);font-size:12px;margin-bottom:10px}
 @keyframes pop{50%{transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}.slide .card{opacity:1;transform:none}}
 @media(min-width:900px){.slide{padding:16px 18px 24px}}
@@ -159,10 +188,19 @@ nav button[aria-current=page]{color:var(--gold)}
     </div></div>
   </section>
 
+  <section class="view" id="v-books" aria-label="Book summaries">
+    <div class="scroll"><div class="wrap">
+      <h1>Books in 5 ideas</h1>
+      <p class="lead">The key ideas of a book in about two minutes. Swipe sideways through each one.</p>
+      <div class="books" id="booksOut"></div>
+    </div></div>
+  </section>
+
   <section class="view" id="v-saved" aria-label="Saved ideas">
     <div class="scroll"><div class="wrap">
-      <h1>Saved ideas</h1>
-      <p class="lead">Ideas you saved stay here on this phone.</p>
+      <h1>Your collections</h1>
+      <p class="lead">Ideas you save stay here on this phone, sorted into your own collections.</p>
+      <div class="colrow" style="margin:0 0 16px"><button type="button" class="chip" id="editTopics">Change your topics</button></div>
       <div id="savedOut"></div>
     </div></div>
   </section>
@@ -171,6 +209,7 @@ nav button[aria-current=page]{color:var(--gold)}
 <nav aria-label="Main">
   <button type="button" data-view="feed" aria-current="page"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6"/></svg>Feed</button>
   <button type="button" data-view="ask"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9v.2M12 14.5v.1"/></svg>Ask</button>
+  <button type="button" data-view="books"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2z"/></svg>Books</button>
   <button type="button" data-view="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
 </nav>
 
@@ -186,13 +225,31 @@ nav button[aria-current=page]{color:var(--gold)}
   </div>
 </div>
 
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="rhead"><b id="rTitle"></b><button type="button" id="rClose">Close</button></div>
+  <div class="rtrack" id="rTrack"></div>
+  <div class="rfoot"><button type="button" id="rPrev">Back</button><div class="dots" id="rDots"></div><button type="button" id="rNext">Next</button></div>
+</div>
+
+<div class="sheet" id="saveSheet" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+  <div class="box">
+    <h2 id="saveTitle">Save to a collection</h2>
+    <div id="colList"></div>
+    <form id="newCol" class="colrow" autocomplete="off">
+      <input type="search" id="newColName" maxlength="40" placeholder="New collection, e.g. Exam week" aria-label="New collection name">
+      <button type="submit">Add</button>
+    </form>
+    <button class="close" type="button" data-close>Cancel</button>
+  </div>
+</div>
+
 <div class="sheet" id="hello" role="dialog" aria-modal="true" aria-labelledby="helloTitle">
   <div class="box">
-    <h2 id="helloTitle">One good idea at a time</h2>
-    <p>Swipe up for short ideas from Stoic thinkers, great books and everyday psychology, for study, work, people, money and calm.</p>
-    <p>Facing something specific? Open <b>Ask</b> and get an idea for your situation.</p>
+    <h2 id="helloTitle">What would you like help with?</h2>
+    <p>Pick as many as you like. Your feed will show these first, and you can change them any time.</p>
+    <div class="picks" id="picks"></div>
     <p style="font-size:14px;color:var(--muted)">Ek Idea is for everyday motivation and wellbeing. It isn't therapy or medical advice. If you ever need urgent support, tap <b>Need help now?</b> at the top.</p>
-    <button class="cta" type="button" data-close style="width:100%">Start</button>
+    <button class="cta" type="button" id="picksDone" style="width:100%">Start</button>
   </div>
 </div>
 
@@ -201,6 +258,8 @@ nav button[aria-current=page]{color:var(--gold)}
 <script src="cards.js"></script>
 <script src="situations.js"></script>
 <script src="videos.js"></script>
+<script src="books.js"></script>
+<script src="ads.js"></script>
 <script>
 {
   const $ = s => document.querySelector(s);
@@ -210,8 +269,15 @@ nav button[aria-current=page]{color:var(--gold)}
     set(k, v) { try { localStorage.setItem("ekidea:" + k, JSON.stringify(v)); } catch (e) {} }
   };
   const THEMES = window.THEMES, CARDS = window.CARDS, SITS = window.SITUATIONS, CRISIS = window.CRISIS_WORDS;
+  const BOOKS = window.BOOKS || [];
   const byId = Object.fromEntries(CARDS.map(c => [c.id, c]));
-  let saved = new Set(store.get("saved", []));
+  BOOKS.forEach(b => b.cards.forEach((c, i) => { byId[`${b.id}-${i + 1}`] = Object.assign({ id: `${b.id}-${i + 1}`, theme: "books", source: `${b.title}, ${b.author}`, book: b.id }, c); }));
+  // collections: { "My ideas": [ids], ... }
+  let cols = store.get("cols", null);
+  if (!cols) { cols = { "My ideas": store.get("saved", []) }; store.set("cols", cols); }
+  let saved = new Set(Object.values(cols).flat());
+  const saveCols = () => { store.set("cols", cols); saved = new Set(Object.values(cols).flat()); store.set("saved", [...saved]); };
+  let topics = store.get("topics", []);
   let filter = store.get("filter", "all");
   if (filter !== "all" && !THEMES[filter]) filter = "all";
 
@@ -227,7 +293,7 @@ nav button[aria-current=page]{color:var(--gold)}
   const isNew = c => c.added && (now - new Date(c.added + "T00:00:00")) < 7 * DAY;
   // cards this phone hasn't shown yet come first (newest of those first), then the rest
   const ever = new Set(store.get("ever", []));
-  const rank = c => (ever.has(c.id) ? 2 : 0) + (isNew(c) ? 0 : 1);
+  const rank = c => (ever.has(c.id) ? 4 : 0) + (topics.length && !topics.includes(c.theme) ? 2 : 0) + (isNew(c) ? 0 : 1);
   daily.sort((a, b) => rank(a) - rank(b));
 
   // streak of days opened
@@ -291,6 +357,19 @@ nav button[aria-current=page]{color:var(--gold)}
     </article>`;
   }
 
+  // ads: only in the main feed, never on the help, breathing, Ask or book screens
+  let adsLoaded = false;
+  function adHTML(A) {
+    return `<article class="card adcard"><small>Sponsored</small>
+      <ins class="adsbygoogle" style="display:block;width:100%;min-height:250px" data-ad-client="${esc(A.client)}" data-ad-slot="${esc(A.slot)}" data-ad-format="fluid" data-full-width-responsive="true"></ins></article>`;
+  }
+  function fillAds() {
+    const A = window.ADS || {};
+    if (!document.querySelector("#feed ins.adsbygoogle")) return;
+    if (!adsLoaded) { adsLoaded = true; const sc = document.createElement("script"); sc.async = true; sc.crossOrigin = "anonymous"; sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(A.client); document.head.appendChild(sc); }
+    document.querySelectorAll("#feed ins.adsbygoogle:not([data-filled])").forEach(el => { el.setAttribute("data-filled", "1"); try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} });
+  }
+
   function videoHTML(v) {
     return `<article class="card vcard" style="--c:${esc(v.color)}">
       <video src="${esc(v.src)}" poster="${esc(v.poster)}" muted loop playsinline preload="none" aria-label="${esc(v.title)}"></video>
@@ -321,6 +400,11 @@ nav button[aria-current=page]{color:var(--gold)}
     if (filter === "all") {
       const vids = (window.VIDEOS || []).slice().sort(() => rnd() - .5);
       vids.forEach((v, k) => { const at = 2 + k * 4 + k; if (at <= slides.length) slides.splice(at, 0, `<div class="slide">${videoHTML(v)}</div>`); });
+      const A = window.ADS || {};
+      if (A.enabled && /^ca-pub-\d+$/.test(A.client || "") && /^\d+$/.test(A.slot || "")) {
+        const every = Math.max(5, A.every | 0);
+        for (let at = every; at < slides.length; at += every + 1) slides.splice(at, 0, `<div class="slide">${adHTML(A)}</div>`);
+      }
       slides.unshift(`<div class="slide">${todayHTML()}</div>`);
       slides.splice(Math.min(6, slides.length), 0, `<div class="slide">${breathHTML}</div>`);
     }
@@ -333,6 +417,7 @@ nav button[aria-current=page]{color:var(--gold)}
     if (total && filter !== "all") $("#feed .slide .card").insertAdjacentHTML("beforeend", `<p class="hint">Swipe up for the next idea</p>`);
     stopBreath();
     watchVideos();
+    fillAds();
     watch();
   }
 
@@ -364,9 +449,53 @@ nav button[aria-current=page]{color:var(--gold)}
   }
 
   function renderSaved() {
-    const list = [...saved].map(id => byId[id]).filter(Boolean);
-    $("#savedOut").innerHTML = list.length ? list.map(c => `<div class="mini">${cardHTML(c)}</div>`).join("")
-      : `<p class="empty">Nothing saved yet. Tap Save on any idea to keep it here.</p>`;
+    const names = Object.keys(cols).filter(n => cols[n].length);
+    $("#savedOut").innerHTML = names.length ? names.map((n, i) => {
+      const list = cols[n].map(id => byId[id]).filter(Boolean);
+      return `<details class="col"${i === 0 ? " open" : ""}><summary>${esc(n)}<span>${list.length} idea${list.length === 1 ? "" : "s"}</span></summary>
+        <div class="inner">${list.map(c => `<div class="mini">${cardHTML(c)}</div>`).join("")}</div></details>`;
+    }).join("") : `<p class="empty">Nothing saved yet. Tap Save on any idea and choose a collection, like "Exam week" or "Money".</p>`;
+  }
+
+  // save sheet
+  let pendingSave = null;
+  function openSave(id) {
+    pendingSave = id;
+    $("#colList").innerHTML = Object.keys(cols).map(n => `<button type="button" class="colpick" data-col="${esc(n)}">${esc(n)}<span>${cols[n].length}</span></button>`).join("");
+    $("#newColName").value = "";
+    $("#saveSheet").classList.add("on");
+  }
+  function markSaved(id) {
+    document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(x => { const on = saved.has(id); x.setAttribute("aria-pressed", on); x.textContent = on ? "Saved" : "Save"; });
+  }
+  function saveTo(name) {
+    if (!pendingSave) return;
+    (cols[name] = cols[name] || []).includes(pendingSave) || cols[name].unshift(pendingSave);
+    saveCols(); markSaved(pendingSave); $("#saveSheet").classList.remove("on");
+    toast(`Saved to ${name}`); pendingSave = null;
+    if ($("#v-saved").classList.contains("on")) renderSaved();
+  }
+
+  // books
+  function renderBooks() {
+    $("#booksOut").innerHTML = BOOKS.map(b => `<button type="button" class="book" style="--c:${esc(b.color)}" data-book="${esc(b.id)}"><b>${esc(b.title)}</b><span>${esc(b.author)}</span><small>${b.cards.length} ideas · 2 min</small></button>`).join("");
+  }
+  let rBook = null;
+  function openBook(id) {
+    rBook = BOOKS.find(b => b.id === id); if (!rBook) return;
+    $("#rTitle").textContent = `${rBook.title} · ${rBook.author}`;
+    const n = rBook.cards.length;
+    $("#rTrack").innerHTML = rBook.cards.map((c, i) => `<div class="slide in">${cardHTML(byId[`${rBook.id}-${i + 1}`], i + 1, n)}</div>`).join("");
+    $("#rDots").innerHTML = rBook.cards.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
+    $("#reader").classList.add("on"); $("#rTrack").scrollLeft = 0; $("#rClose").focus();
+  }
+  function rIndex() { const t = $("#rTrack"); return Math.round(t.scrollLeft / Math.max(1, t.clientWidth)); }
+  function rGo(d) { const t = $("#rTrack"); const i = Math.max(0, Math.min(rBook.cards.length - 1, rIndex() + d)); t.scrollTo({ left: i * t.clientWidth, behavior: "smooth" }); }
+  $("#rTrack").addEventListener("scroll", () => { const i = rIndex(); document.querySelectorAll("#rDots i").forEach((d, k) => d.classList.toggle("on", k === i)); $("#rNext").textContent = rBook && i === rBook.cards.length - 1 ? "Done" : "Next"; }, { passive: true });
+
+  // topic picks
+  function renderPicks() {
+    $("#picks").innerHTML = Object.entries(THEMES).map(([k, t]) => `<button type="button" class="pick" style="--c:${esc(t.color)}" data-pick="${k}" aria-pressed="${topics.includes(k)}">${esc(t.label)}</button>`).join("");
   }
 
   function renderSits() {
@@ -430,6 +559,7 @@ nav button[aria-current=page]{color:var(--gold)}
     document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
     document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-current", b.dataset.view === v ? "page" : "false"));
     if (v === "saved") renderSaved();
+    if (v === "books") renderBooks();
     if (v === "feed") $("#feed").focus({ preventScroll: true });
   }
 
@@ -440,12 +570,18 @@ nav button[aria-current=page]{color:var(--gold)}
     else if (b.dataset.view) setView(b.dataset.view);
     else if (b.dataset.save) {
       const id = b.dataset.save;
-      saved.has(id) ? saved.delete(id) : saved.add(id);
-      store.set("saved", [...saved]);
-      document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(x => { const on = saved.has(id); x.setAttribute("aria-pressed", on); x.textContent = on ? "Saved" : "Save"; });
       b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
-      toast(saved.has(id) ? "Saved" : "Removed from saved");
+      if (saved.has(id)) { for (const n in cols) cols[n] = cols[n].filter(x => x !== id); saveCols(); markSaved(id); toast("Removed from your collections"); if ($("#v-saved").classList.contains("on")) renderSaved(); }
+      else openSave(id);
     }
+    else if (b.dataset.col) saveTo(b.dataset.col);
+    else if (b.dataset.book) openBook(b.dataset.book);
+    else if (b.id === "rClose") $("#reader").classList.remove("on");
+    else if (b.id === "rPrev") rGo(-1);
+    else if (b.id === "rNext") { if (rBook && rIndex() === rBook.cards.length - 1) $("#reader").classList.remove("on"); else rGo(1); }
+    else if (b.dataset.pick) { const k = b.dataset.pick; topics = topics.includes(k) ? topics.filter(x => x !== k) : [...topics, k]; b.setAttribute("aria-pressed", topics.includes(k)); }
+    else if (b.id === "picksDone") { store.set("topics", topics); store.set("hello", true); store.set("topicsAsked", true); $("#hello").classList.remove("on"); location.reload(); }
+    else if (b.id === "editTopics") { renderPicks(); $("#picksDone").textContent = "Save topics"; $("#hello").classList.add("on"); }
     else if (b.dataset.share) share(byId[b.dataset.share]);
     else if (b.dataset.sit) { const s = SITS.find(x => x.id === b.dataset.sit); if (s) { $("#askInput").value = s.label; showSituation([s]); } }
     else if (b.id === "helpBtn") openHelp(false);
@@ -461,10 +597,12 @@ nav button[aria-current=page]{color:var(--gold)}
     else if (b.hasAttribute("data-close")) { b.closest(".sheet").classList.remove("on"); if (b.closest("#hello")) store.set("hello", true); }
   });
 
+  $("#newCol").addEventListener("submit", e => { e.preventDefault(); const n = $("#newColName").value.trim().slice(0, 40); if (n) saveTo(n); });
   $("#askForm").addEventListener("submit", e => { e.preventDefault(); ask($("#askInput").value); });
 
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") document.querySelectorAll(".sheet.on").forEach(s => s.classList.remove("on"));
+    if (e.key === "Escape") { document.querySelectorAll(".sheet.on").forEach(s => s.classList.remove("on")); $("#reader").classList.remove("on"); }
+    if ($("#reader").classList.contains("on")) { if (e.key === "ArrowRight") rGo(1); if (e.key === "ArrowLeft") rGo(-1); return; }
     if (!$("#v-feed").classList.contains("on") || e.target.matches("input")) return;
     const f = $("#feed");
     if (["ArrowDown", "j", "PageDown"].includes(e.key)) { e.preventDefault(); f.scrollBy({ top: f.clientHeight, behavior: "smooth" }); }
@@ -474,7 +612,8 @@ nav button[aria-current=page]{color:var(--gold)}
   addEventListener("claude:export", e => e.detail?.setRows?.("#feed", CARDS.map(c => ({ Topic: THEMES[c.theme]?.label || "", Idea: c.title, Explanation: c.body, "Try this": c.try, Source: c.source }))));
 
   renderChips(); renderFeed(); renderSits();
-  if (!store.get("hello", false)) $("#hello").classList.add("on");
+  renderPicks();
+  if (!store.get("topicsAsked", false)) $("#hello").classList.add("on");
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
 }
 </script>
