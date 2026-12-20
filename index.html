@@ -210,15 +210,17 @@ nav button[aria-current=page]{color:var(--gold)}
   // A new order every day, mixing topics.
   const now = new Date();
   const today = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
-  let seed = [...today].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  let seed = (Math.random() * 4294967296) >>> 0; // a new order every time the app opens
   const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   const daily = CARDS.slice();
   for (let i = daily.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [daily[i], daily[j]] = [daily[j], daily[i]]; }
 
   const DAY = 864e5;
   const isNew = c => c.added && (now - new Date(c.added + "T00:00:00")) < 7 * DAY;
-  // new cards first, then the rest, both in today's order
-  daily.sort((a, b) => (isNew(b) ? 1 : 0) - (isNew(a) ? 1 : 0));
+  // cards this phone hasn't shown yet come first (newest of those first), then the rest
+  const ever = new Set(store.get("ever", []));
+  const rank = c => (ever.has(c.id) ? 2 : 0) + (isNew(c) ? 0 : 1);
+  daily.sort((a, b) => rank(a) - rank(b));
 
   // streak of days opened
   const visits = store.get("visits", { last: "", streak: 0, total: 0 });
@@ -229,15 +231,10 @@ nav button[aria-current=page]{color:var(--gold)}
   }
 
   // today's idea: one card a day, one you haven't seen before if possible, newest first
-  const ever = new Set(store.get("ever", []));
-  let pick = store.get("today", {});
-  if (pick.day !== today || !byId[pick.id]) {
-    const fresh = daily.filter(c => !ever.has(c.id));
-    const pool = fresh.length ? fresh : daily;
-    pick = { day: today, id: pool[0].id };
-    store.set("today", pick);
-  }
-  const todayCard = byId[pick.id];
+  // a different lead card every time the app opens, never the same as last time
+  const last = store.get("lastLead", "");
+  const todayCard = daily.find(c => c.id !== last) || daily[0];
+  store.set("lastLead", todayCard.id);
 
   const seen = store.get("seen", {});
   if (seen.day !== today) { seen.day = today; seen.ids = []; }
@@ -272,7 +269,7 @@ nav button[aria-current=page]{color:var(--gold)}
     const moods = [["Stressed","overwhelmed"],["Anxious","overthinking"],["Low","motivation"],["Angry","angry"],["Lonely","lonely"]];
     return `<article class="card today" style="--c:${esc(t.color)}" data-id="${esc(c.id)}">
       <p class="hi">${hi} · ${esc(date)}</p>
-      <p class="day">${visits.streak > 1 ? `Day ${visits.streak} in a row with Ek Idea` : "Your idea for today"}</p>
+      <p class="day">${visits.streak > 1 ? `Day ${visits.streak} in a row with Ek Idea · ` : ""}${ever.has(c.id) ? "An idea worth another look" : "A new idea for you"}</p>
       <h2>${esc(c.title)}</h2>
       <p class="body">${esc(c.body)}</p>
       <div class="try"><b>Try this today</b>${esc(c.try)}</div>
@@ -301,7 +298,7 @@ nav button[aria-current=page]{color:var(--gold)}
     $("#feed").innerHTML = slides.join("") +
       `<div class="slide"><article class="card end"><div class="tag"><span>That's all for now</span></div>
         <h2>Ideas read today: <span id="seenN">${seen.ids.length}</span></h2>
-        <p class="body">Pick one idea and actually try it today. One small action beats a hundred saved posts. New order tomorrow.</p>
+        <p class="body">Pick one idea and actually try it today. One small action beats a hundred saved posts. Open Ek Idea again for a fresh mix.</p>
         <button class="cta" type="button" id="again">Back to the top</button></article></div>`;
     $("#feed").scrollTop = 0;
     if (total && filter !== "all") $("#feed .slide .card").insertAdjacentHTML("beforeend", `<p class="hint">Swipe up for the next idea</p>`);
