@@ -361,7 +361,7 @@ nav button[aria-current=page]{color:var(--gold)}
   let adsLoaded = false;
   function adHTML(A) {
     return `<article class="card adcard"><small>Sponsored</small>
-      <ins class="adsbygoogle" style="display:block;width:100%;min-height:250px" data-ad-client="${esc(A.client)}" data-ad-slot="${esc(A.slot)}" data-ad-format="fluid" data-full-width-responsive="true"></ins></article>`;
+      <ins class="adsbygoogle" style="display:block;width:100%;min-height:250px" data-ad-client="${esc(A.client)}" data-ad-slot="${esc(A.slot)}" ${A.layoutKey ? `data-ad-format="fluid" data-ad-layout-key="${esc(A.layoutKey)}"` : `data-ad-format="auto" data-full-width-responsive="true"`}></ins></article>`;
   }
   function fillAds() {
     const A = window.ADS || {};
