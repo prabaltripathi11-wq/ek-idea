@@ -1,6 +1,8 @@
 // Short videos shown in the feed. Files live in the videos/ folder.
 // Keep each file small (720x1280, about 0.4 to 1.5 MB). Music is original and made for Ek Idea.
 window.VIDEOS = [
+  { id: "v-books-11", src: "videos/books-11.mp4", poster: "videos/books-11.jpg", label: "From books", color: "#c9a6e0",
+    title: "Keep the cue. Swap the routine.", card: "books-11" },
   { id: "v-stoic-01", src: "videos/stoic-01.mp4", poster: "videos/stoic-01.jpg", label: "Stoic tools", color: "#d9b35b",
     title: "Sort it: in your control, or not?", card: "stoic-01" },
   { id: "v-work-04", src: "videos/work-04.mp4", poster: "videos/work-04.jpg", label: "Study & work", color: "#7fc8b4",
